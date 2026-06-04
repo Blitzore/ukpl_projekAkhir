@@ -1,0 +1,9 @@
+ShopSphere - Panduan Program Keanggotaan
+========================================
+
+LEVEL KEANGGOTAAN:
+  Bronze (0) : Diskon 0% (belanja < 1jt) / 10% (belanja >= 1jt)
+  Silver (1) : Diskon 5% (belanja < 1jt) / 15% (belanja >= 1jt)
+  Gold   (2) : Diskon 10% (belanja < 1jt) / 20% (belanja >= 1jt)
+
+Upgrade level dengan bertransaksi lebih banyak setiap bulan!

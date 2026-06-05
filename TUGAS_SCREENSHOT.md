@@ -108,11 +108,62 @@ Dokumen ini berisi pembagian tugas untuk dua orang dalam mengumpulkan bukti visu
 ---
 
 ## 👤 ORANG 2 — Penguji Fungsional & Kinerja
-*Bertanggung jawab atas Seksi 6 (Integration) dan Seksi 7 (Performance)*
+*Bertanggung jawab atas Seksi 3 (Whitebox), Seksi 4 (Blackbox), Seksi 6 (Integration) dan Seksi 7 (Performance)*
 
 ---
 
-### 📸 SS-6: Tampilan Aplikasi — Kalkulator Diskon (Hasil Lengkap)
+### 📸 SS-6: Output Terminal — Menjalankan test_whitebox.py
+
+**Tujuan:** Membuktikan semua whitebox test (6 basis paths) PASS secara otomatis.
+
+**Langkah-langkah:**
+1. Buka terminal/Command Prompt
+2. Masuk ke direktori proyek: `cd c:\TCC\UKPL`
+3. Jalankan perintah:
+   ```bash
+   python -m unittest tests/test_whitebox.py -v
+   ```
+4. Tunggu hingga selesai
+5. Screenshot seluruh output terminal yang menampilkan:
+   - `test_path_1_invalid_types ... ok`
+   - `test_path_2_belanja_out_of_bounds ... ok`
+   - `test_path_3_member_tier_out_of_bounds ... ok`
+   - `test_path_4_gold_tier ... ok`
+   - `test_path_5_silver_tier ... ok`
+   - `test_path_6_bronze_tier ... ok`
+   - `Ran 6 tests in X.XXXs`
+   - `OK`
+
+**Lokasi di laporan:** Seksi 3.8
+
+---
+
+### 📸 SS-7: Output Terminal — Menjalankan test_blackbox.py
+
+**Tujuan:** Membuktikan semua blackbox test (ECP, BVA, State Transition) PASS secara otomatis.
+
+**Langkah-langkah:**
+1. Di terminal yang sama, jalankan:
+   ```bash
+   python -m unittest tests/test_blackbox.py -v
+   ```
+2. Tunggu hingga selesai
+3. Screenshot seluruh output terminal yang menampilkan:
+   - `test_bva_belanja_boundaries ... ok`
+   - `test_bva_member_tier_boundaries ... ok`
+   - `test_ecp_invalid_inputs ... ok`
+   - `test_ecp_non_integer_inputs ... ok`
+   - `test_ecp_output_classes ... ok`
+   - `test_ecp_valid_inputs ... ok`
+   - `test_state_transitions ... ok`
+   - `Ran 7 tests in X.XXXs`
+   - `OK`
+
+**Lokasi di laporan:** Seksi 4.5
+
+---
+
+### 📸 SS-8: Tampilan Aplikasi — Kalkulator Diskon (Hasil Lengkap)
 
 **Tujuan:** Membuktikan fitur kalkulator menampilkan harga akhir dengan benar.
 
@@ -135,7 +186,7 @@ Dokumen ini berisi pembagian tugas untuk dua orang dalam mengumpulkan bukti visu
 
 ---
 
-### 📸 SS-7: Tampilan Aplikasi — Halaman Login (Lockout)
+### 📸 SS-9: Tampilan Aplikasi — Halaman Login (Lockout)
 
 **Tujuan:** Membuktikan mekanisme lockout bekerja sesuai state machine.
 
@@ -152,7 +203,7 @@ Dokumen ini berisi pembagian tugas untuk dua orang dalam mengumpulkan bukti visu
 
 ---
 
-### 📸 SS-8: Output Terminal — Menjalankan test_integration.py
+### 📸 SS-10: Output Terminal — Menjalankan test_integration.py
 
 **Tujuan:** Membuktikan integration test berjalan dan PASS.
 
@@ -173,7 +224,7 @@ Dokumen ini berisi pembagian tugas untuk dua orang dalam mengumpulkan bukti visu
 
 ---
 
-### 📸 SS-9: Output Terminal — Menjalankan test_performance.py
+### 📸 SS-11: Output Terminal — Menjalankan test_performance.py
 
 **Tujuan:** Membuktikan load test dan stress test berhasil 100%.
 
@@ -204,10 +255,12 @@ Dokumen ini berisi pembagian tugas untuk dua orang dalam mengumpulkan bukti visu
 - [ ] SS-5: Output terminal semua 17 test → OK
 
 ### Orang 2 (Fungsional & Kinerja):
-- [ ] SS-6: Tampilan kalkulator diskon dengan harga final Rp 1.200.000
-- [ ] SS-7: Pesan lockout login (1/3, 2/3, dikunci)
-- [ ] SS-8: Output terminal `test_integration.py -v` → 1 test OK
-- [ ] SS-9: Output terminal `test_performance.py` → 100% berhasil
+- [ ] SS-6: Output terminal `test_whitebox.py -v` → 6 test OK
+- [ ] SS-7: Output terminal `test_blackbox.py -v` → 7 test OK
+- [ ] SS-8: Tampilan kalkulator diskon dengan harga final Rp 1.200.000
+- [ ] SS-9: Pesan lockout login (1/3, 2/3, dikunci)
+- [ ] SS-10: Output terminal `test_integration.py -v` → 1 test OK
+- [ ] SS-11: Output terminal `test_performance.py` → 100% berhasil
 
 ---
 
@@ -224,10 +277,12 @@ Nama file yang direkomendasikan:
 - `ss3_directory_traversal.png`
 - `ss4_terminal_security_test.png`
 - `ss5_terminal_all_17_tests.png`
-- `ss6_kalkulator_diskon_hasil.png`
-- `ss7_lockout_login.png`
-- `ss8_terminal_integration_test.png`
-- `ss9_terminal_performance_test.png`
+- `ss6_terminal_whitebox_test.png`
+- `ss7_terminal_blackbox_test.png`
+- `ss8_kalkulator_diskon_hasil.png`
+- `ss9_lockout_login.png`
+- `ss10_terminal_integration_test.png`
+- `ss11_terminal_performance_test.png`
 
 Setelah screenshot terkumpul, sisipkan gambar ke dalam `laporan_pengujian.md` pada bagian `[SCREENSHOT DIPERLUKAN]` menggunakan format:
 ```markdown

@@ -9,9 +9,9 @@ import database
 
 class TestBlackboxDiscount(unittest.TestCase):
     """
-    Blackbox Testing Suite for EduPortal.
-    Covers Equivalence Partitioning (ECP), Boundary Value Analysis (BVA),
-    and State Transition Testing.
+    Blackbox Testing Suite for ShopSphere — Member Discount Calculator.
+    Covers Equivalence Class Partitioning (ECP), Boundary Value Analysis (BVA),
+    and State Transition Testing on the login lockout mechanism.
     """
 
     # --- 1. EQUIVALENCE CLASS PARTITIONING (ECP) ---
@@ -89,19 +89,32 @@ class TestBlackboxDiscount(unittest.TestCase):
 
 class TestStateTransitionLogin(unittest.TestCase):
     """
-    State Transition Testing for Login Lockout System.
-    Tests all state transitions: Unlocked -> Attempt1 -> Attempt2 -> Locked -> Locked (while locked).
+    State Transition Testing untuk sistem lockout login ShopSphere.
+    Menguji semua transisi state yang mungkin:
+    Unlocked -> Attempt1 -> Attempt2 -> Locked -> Locked (saat terkunci).
+
+    Setiap test berjalan di atas user baru yang di-setup() dan dibersihkan
+    di tearDown() agar tidak terjadi test pollution antar test case.
     """
 
     def setUp(self):
+        """Inisialisasi DB dan buat akun test bersih sebelum setiap test."""
         database.init_db()
-        # Ensure a clean state for the lockout count test
+        # Hapus user test jika sudah ada (dari run sebelumnya)
         conn = database.get_db_connection()
         cursor = conn.cursor()
         cursor.execute("DELETE FROM users WHERE username = 'test_user'")
         conn.commit()
         conn.close()
         database.register_user('test_user', 'password123')
+
+    def tearDown(self):
+        """Bersihkan user test dari DB setelah setiap test selesai."""
+        conn = database.get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM users WHERE username = 'test_user'")
+        conn.commit()
+        conn.close()
 
     def test_state_transitions(self):
         # 1. State: Unlocked (0 failed attempts)

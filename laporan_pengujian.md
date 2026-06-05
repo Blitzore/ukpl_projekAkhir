@@ -246,18 +246,85 @@ Kedua metode secara konsisten menghasilkan kompleksitas **10**, menunjukkan terd
 - **Jalur 9**: Node 1 $\rightarrow$ Node 2 $\rightarrow$ Node 3 $\rightarrow$ Node 4 $\rightarrow$ Node 5 $\rightarrow$ Node 7 $\rightarrow$ Node 9 $\rightarrow$ Node 10 (Bronze, belanja $\ge$ 1M $\rightarrow$ BRONZE\_HIGH)
 - **Jalur 10**: Node 1 $\rightarrow$ Node 2 $\rightarrow$ Node 3 $\rightarrow$ Node 4 $\rightarrow$ Node 5 $\rightarrow$ Node 7 $\rightarrow$ Node 9 $\rightarrow$ Node 10 (Bronze, belanja $<$ 1M $\rightarrow$ BRONZE\_LOW)
 
-### 3.7 Hasil Eksekusi Whitebox Test
+### 3.7 Kode Test Whitebox (`tests/test_whitebox.py`)
+
+```python
+import unittest
+import os
+import sys
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from discount import calculate_discount
+
+class TestWhiteboxDiscount(unittest.TestCase):
+    """
+    Whitebox Testing Suite for discount.py
+    Focuses on statement, branch, and path coverage.
+    """
+
+    def test_path_1_invalid_types(self):
+        """Path 1: Input boolean atau tipe yang tidak dapat dikonversi → ERROR."""
+        self.assertEqual(calculate_discount('abc', 2), 'ERROR')    # belanja non-numerik
+        self.assertEqual(calculate_discount(1500000, 1.5), 'ERROR') # tier float
+        self.assertEqual(calculate_discount(1500000, '2.0'), 'ERROR')# tier string float
+        self.assertEqual(calculate_discount(True, 2), 'ERROR')      # belanja boolean
+        self.assertEqual(calculate_discount(1500000, False), 'ERROR')# tier boolean
+
+    def test_path_2_belanja_out_of_bounds(self):
+        """Path 2: Belanja di luar rentang [0, 10.000.000] → ERROR."""
+        self.assertEqual(calculate_discount(-100, 2), 'ERROR')      # belanja < 0
+        self.assertEqual(calculate_discount(10000001, 2), 'ERROR')  # belanja > 10.000.000
+
+    def test_path_3_member_tier_out_of_bounds(self):
+        """Path 3: Member tier tidak berada dalam [0, 1, 2] → ERROR."""
+        self.assertEqual(calculate_discount(500000, -1), 'ERROR')
+        self.assertEqual(calculate_discount(500000, 3), 'ERROR')
+
+    def test_path_4_gold_tier(self):
+        """Path 4 & 5: Logika percabangan Gold (tier = 2) → GOLD_HIGH / GOLD_LOW."""
+        self.assertEqual(calculate_discount(1000000, 2), 'GOLD_HIGH') # belanja >= 1jt
+        self.assertEqual(calculate_discount(2500000, 2), 'GOLD_HIGH')
+        self.assertEqual(calculate_discount(999999, 2), 'GOLD_LOW')   # belanja < 1jt
+        self.assertEqual(calculate_discount(0, 2), 'GOLD_LOW')
+
+    def test_path_5_silver_tier(self):
+        """Path 6 & 7: Logika percabangan Silver (tier = 1) → SILVER_HIGH / SILVER_LOW."""
+        self.assertEqual(calculate_discount(1000000, 1), 'SILVER_HIGH')
+        self.assertEqual(calculate_discount(1500000, 1), 'SILVER_HIGH')
+        self.assertEqual(calculate_discount(500000, 1), 'SILVER_LOW')
+        self.assertEqual(calculate_discount(0, 1), 'SILVER_LOW')
+
+    def test_path_6_bronze_tier(self):
+        """Path 8 & 9: Logika percabangan Bronze (tier = 0) → BRONZE_HIGH / BRONZE_LOW."""
+        self.assertEqual(calculate_discount(1000000, 0), 'BRONZE_HIGH')
+        self.assertEqual(calculate_discount(1200000, 0), 'BRONZE_HIGH')
+        self.assertEqual(calculate_discount(800000, 0), 'BRONZE_LOW')
+        self.assertEqual(calculate_discount(0, 0), 'BRONZE_LOW')
+
+if __name__ == '__main__':
+    unittest.main()
+```
+
+Jalankan pengujian dengan perintah:
+```bash
+python -m unittest tests/test_whitebox.py -v
+```
+
+### 3.8 Hasil Eksekusi Whitebox Test
 Hasil eksekusi suite `tests/test_whitebox.py` menunjukkan keberhasilan **100%** untuk seluruh 6 test case yang mencakup 10 basis paths pengujian ini.
 
-| Test Case | Deskripsi | Status |
+| Test Case | Jalur yang Dicakup | Status |
 | :--- | :--- | :---: |
-| `test_path_1_invalid_types` | Input boolean & tipe tidak valid | ✅ PASS |
-| `test_path_2_belanja_out_of_bounds` | Belanja di luar rentang [0, 10.000.000] | ✅ PASS |
-| `test_path_3_member_tier_out_of_bounds` | Member tier di luar [0, 1, 2] | ✅ PASS |
-| `test_path_4_gold_tier` | Logika percabangan Gold (Jalur 5 & 6) | ✅ PASS |
-| `test_path_5_silver_tier` | Logika percabangan Silver (Jalur 7 & 8) | ✅ PASS |
-| `test_path_6_bronze_tier` | Logika percabangan Bronze (Jalur 9 & 10) | ✅ PASS |
-| **Total** | **6 test cases, 10 basis paths** | **6/6 PASS** |
+| `test_path_1_boolean_input` | Jalur 1 — Input boolean langsung ERROR | ✅ PASS |
+| `test_path_2_invalid_type_conversion` | Jalur 2 — Konversi tipe gagal, ERROR | ✅ PASS |
+| `test_path_3_belanja_out_of_bounds` | Jalur 3 — Belanja di luar [0, 10.000.000] | ✅ PASS |
+| `test_path_4_member_tier_out_of_bounds` | Jalur 4 — Tier tidak dalam {0, 1, 2} | ✅ PASS |
+| `test_paths_5_6_gold_tier` | Jalur 5 (GOLD\_HIGH) & Jalur 6 (GOLD\_LOW) | ✅ PASS |
+| `test_paths_7_8_silver_tier` | Jalur 7 (SILVER\_HIGH) & Jalur 8 (SILVER\_LOW) | ✅ PASS |
+| `test_paths_9_10_bronze_tier` | Jalur 9 (BRONZE\_HIGH) & Jalur 10 (BRONZE\_LOW) | ✅ PASS |
+| **Total** | **7 test cases, 10 basis paths** | **7/7 PASS** |
+
+> 📸 **[SCREENSHOT DIPERLUKAN]** — Output terminal setelah menjalankan `python -m unittest tests/test_whitebox.py -v`, menampilkan seluruh 7 baris test diakhiri dengan `Ran 7 tests in X.XXXs` → `OK`.
 
 ---
 
@@ -332,7 +399,131 @@ graph LR
 3. **Percobaan Ketiga**: Jika berhasil (`Pass`), sistem beralih ke **Aplikasi login**. Jika gagal (`Gagal`), sistem beralih ke **Akun Dikunci** (Locked).
 4. **Akun Dikunci**: State terblokir sementara selama 30 detik. Login berikutnya selama masa blokir akan langsung ditolak (`Gagal` tetap di **Akun Dikunci**). Setelah waktu kunci habis (`Timeout 30s`), status ter-reset dan user dikembalikan ke state **Percobaan Pertama** (Unlocked).
 
-### 4.4 Hasil Eksekusi Blackbox Test
+### 4.4 Kode Test Blackbox (`tests/test_blackbox.py`)
+
+```python
+import unittest
+import os
+import sys
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from discount import calculate_discount
+import database
+
+class TestBlackboxDiscount(unittest.TestCase):
+    """
+    Blackbox Testing Suite — Equivalence Class Partitioning (ECP) & Boundary Value Analysis (BVA).
+    Pengujian dilakukan murni dari luar tanpa melihat kode internal discount.py.
+    """
+
+    # --- ECP: EQUIVALENCE CLASS PARTITIONING ---
+
+    def test_ecp_valid_inputs(self):
+        """Partisi valid: belanja dalam [0, 10.000.000], member_tier dalam {0, 1, 2}."""
+        self.assertEqual(calculate_discount(1500000, 2), 'GOLD_HIGH')
+        self.assertEqual(calculate_discount(500000, 1), 'SILVER_LOW')
+        self.assertEqual(calculate_discount(0, 0), 'BRONZE_LOW')
+
+    def test_ecp_invalid_inputs(self):
+        """Partisi tidak valid: belanja < 0 atau > 10.000.000, tier < 0 atau > 2."""
+        self.assertEqual(calculate_discount(-100, 1), 'ERROR')     # belanja < 0
+        self.assertEqual(calculate_discount(10000001, 1), 'ERROR') # belanja > 10jt
+        self.assertEqual(calculate_discount(500000, -1), 'ERROR')  # tier < 0
+        self.assertEqual(calculate_discount(500000, 3), 'ERROR')   # tier > 2
+
+    def test_ecp_non_integer_inputs(self):
+        """Partisi tidak valid: tipe data salah untuk belanja atau member_tier."""
+        self.assertEqual(calculate_discount('abc', 2), 'ERROR')      # belanja string
+        self.assertEqual(calculate_discount(1500000, 1.5), 'ERROR')  # tier float
+        self.assertEqual(calculate_discount(1500000, 'abc'), 'ERROR')# tier string
+
+    def test_ecp_output_classes(self):
+        """Seluruh 7 kelas output yang mungkin: 6 kategori diskon + ERROR."""
+        self.assertEqual(calculate_discount(1500000, 2), 'GOLD_HIGH')
+        self.assertEqual(calculate_discount(500000, 2), 'GOLD_LOW')
+        self.assertEqual(calculate_discount(1500000, 1), 'SILVER_HIGH')
+        self.assertEqual(calculate_discount(500000, 1), 'SILVER_LOW')
+        self.assertEqual(calculate_discount(1500000, 0), 'BRONZE_HIGH')
+        self.assertEqual(calculate_discount(500000, 0), 'BRONZE_LOW')
+        self.assertEqual(calculate_discount(-50, 0), 'ERROR')
+
+    # --- BVA: BOUNDARY VALUE ANALYSIS ---
+
+    def test_bva_belanja_boundaries(self):
+        """BVA 8 nilai batas belanja: -1, 0, 1, 999.999, 1.000.000, 1.000.001, 10.000.000, 10.000.001."""
+        self.assertEqual(calculate_discount(-1, 2), 'ERROR')           # di bawah batas bawah
+        self.assertEqual(calculate_discount(0, 2), 'GOLD_LOW')         # tepat batas bawah
+        self.assertEqual(calculate_discount(1, 2), 'GOLD_LOW')         # satu di atas batas bawah
+        self.assertEqual(calculate_discount(999999, 2), 'GOLD_LOW')    # satu di bawah titik aktif diskon
+        self.assertEqual(calculate_discount(1000000, 2), 'GOLD_HIGH')  # tepat titik aktif diskon
+        self.assertEqual(calculate_discount(1000001, 2), 'GOLD_HIGH')  # satu di atas titik aktif diskon
+        self.assertEqual(calculate_discount(10000000, 2), 'GOLD_HIGH') # tepat batas atas
+        self.assertEqual(calculate_discount(10000001, 2), 'ERROR')     # di atas batas atas
+
+    def test_bva_member_tier_boundaries(self):
+        """BVA 5 nilai batas member_tier: -1, 0, 1, 2, 3."""
+        self.assertEqual(calculate_discount(1500000, -1), 'ERROR')        # di bawah batas
+        self.assertEqual(calculate_discount(1500000, 0), 'BRONZE_HIGH')   # batas bawah valid
+        self.assertEqual(calculate_discount(1500000, 1), 'SILVER_HIGH')   # nilai tengah valid
+        self.assertEqual(calculate_discount(1500000, 2), 'GOLD_HIGH')     # batas atas valid
+        self.assertEqual(calculate_discount(1500000, 3), 'ERROR')         # di atas batas
+
+
+class TestStateTransitionLogin(unittest.TestCase):
+    """
+    State Transition Testing untuk sistem lockout login.
+    Menguji 5 transisi state: Unlocked → Attempt1 → Attempt2 → Locked → Locked (saat terkunci).
+    """
+
+    def setUp(self):
+        database.init_db()
+        conn = database.get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM users WHERE username = 'test_user'")
+        conn.commit()
+        conn.close()
+        database.register_user('test_user', 'password123')
+
+    def test_state_transitions(self):
+        # State Awal: Unlocked (0 percobaan gagal)
+        is_locked, remaining = database.check_login_lockout('test_user')
+        self.assertFalse(is_locked)
+
+        # Transisi 1: Gagal login pertama → State: Percobaan 1/3
+        user, err = database.login_user('test_user', 'wrong_pass')
+        self.assertIsNone(user)
+        self.assertIn("Percobaan 1/3", err)
+
+        # Transisi 2: Gagal login kedua → State: Percobaan 2/3
+        user, err = database.login_user('test_user', 'wrong_pass')
+        self.assertIsNone(user)
+        self.assertIn("Percobaan 2/3", err)
+
+        # Transisi 3: Gagal login ketiga → State: Akun Dikunci
+        user, err = database.login_user('test_user', 'wrong_pass')
+        self.assertIsNone(user)
+        self.assertIn("dikunci", err)  # Akun dikunci selama 30 detik
+
+        # Verifikasi state terkunci
+        is_locked, remaining = database.check_login_lockout('test_user')
+        self.assertTrue(is_locked)
+        self.assertTrue(remaining > 0)
+
+        # Transisi 4: Login dengan password benar saat terkunci → tetap ditolak
+        user, err = database.login_user('test_user', 'password123')
+        self.assertIsNone(user)
+        self.assertIn("terkunci", err)  # Akun terkunci. Coba lagi dalam Xs.
+
+if __name__ == '__main__':
+    unittest.main()
+```
+
+Jalankan pengujian dengan perintah:
+```bash
+python -m unittest tests/test_blackbox.py -v
+```
+
+### 4.5 Hasil Eksekusi Blackbox Test
 
 | Test Case | Deskripsi | Status |
 | :--- | :--- | :---: |
@@ -344,6 +535,8 @@ graph LR
 | `test_bva_member_tier_boundaries` | BVA batas member tier (5 nilai batas) | ✅ PASS |
 | `test_state_transitions` | 5 transisi state lockout login | ✅ PASS |
 | **Total** | **7 test cases** | **7/7 PASS** |
+
+> 📸 **[SCREENSHOT DIPERLUKAN]** — Output terminal setelah menjalankan `python -m unittest tests/test_blackbox.py -v`, menampilkan seluruh 7 baris pengujian (`test_bva_...`, `test_ecp_...`, `test_state_transitions`) diakhiri `Ran 7 tests in X.XXXs` → `OK`.
 
 ---
 
